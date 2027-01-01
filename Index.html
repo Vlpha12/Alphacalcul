@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alphacalcul — Calculatrice Scientifique, Polynômes &amp; Graphique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --navy-hover: #132D52;
+      --navy-soft: #EEF2F7;
+      --teal: #00A39A;
+      --teal-hover: #008A82;
+      --teal-soft: #E6F6F5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.04);
+      --shadow-sm: 0 2px 6px rgba(11, 31, 58, 0.05);
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==================== EN-TÊTE FIXE ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      width: fit-content;
+    }
+
+    .brand svg {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--navy);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(11, 31, 58, 0.08);
+    }
+
+    .topbar-meta {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    .kbd-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== CONTENEUR PRINCIPAL ==================== */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ==================== ONGLET 1 : CALCULATRICE ==================== */
+    .calc-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .calc-main {
+      padding: 20px;
+    }
+
+    /* Écran de calcul */
+    .display {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px 16px;
+      margin-bottom: 18px;
+    }
+
+    .display-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+
+    .badge.teal {
+      background: var(--teal-soft);
+      border-color: #B2E5E2;
+      color: var(--teal-hover);
+    }
+
+    .badge.hidden {
+      display: none;
+    }
+
+    .btn-copy {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--teal);
+      color: var(--teal-hover);
+      background: var(--teal-soft);
+    }
+
+    .expr-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-muted);
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .expr-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .display-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preview-line {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--teal);
+      min-height: 20px;
+      word-break: break-all;
+    }
+
+    .preview-line.error {
+      color: var(--danger);
+    }
+
+    .final-result {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: right;
+      line-height: 1.15;
+      word-break: break-all;
+    }
+
+    /* Disposition 2 panneaux côte à côte : Scientifique (gauche) / Numérique (droite) */
+    .calc-panels {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sci-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-mini {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .segmented-mini button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .segmented-mini button.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .mem-row {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .btn-mem {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-mem:hover {
+      background: var(--navy-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-2nd.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .sci-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .key {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
+      border-radius: 10px;
+      min-height: 50px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    .key:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .key:active {
+      transform: scale(0.97);
+    }
+
+    .key-sci {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--navy);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      min-height: 46px;
+    }
+
+    .key-sci:hover {
+      background: var(--teal-soft);
+      border-color: #B2E5E2;
+      color: var(--navy);
+    }
+
+    .key-op {
+      background: var(--navy-soft);
+      border-color: transparent;
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .key-op:hover {
+      background: #E2E8F0;
+    }
+
+    .key-ac {
+      background: var(--danger-soft);
+      border-color: #FECACA;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .key-ac:hover {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+    }
+
+    .key-eq {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      grid-row: span 2;
+    }
+
+    .key-eq:hover {
+      background: var(--teal-hover);
+      border-color: var(--teal-hover);
+    }
+
+    .key-zero {
+      grid-column: span 2;
+    }
+
+    .panel-divider {
+      border-left: 1px solid var(--border);
+      padding-left: 18px;
+    }
+
+    /* Historique */
+    .history-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      max-height: 540px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .btn-text {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-text:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .history-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+      padding: 28px 12px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: right;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .history-item:hover {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .history-expr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .history-res {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    /* ==================== ONGLET 2 : POLYNÔMES ==================== */
+    .poly-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .section-head h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 4px;
+    }
+
+    .section-head p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .poly-box {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .deg-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .deg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .deg-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .eq-builder {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .coef-input {
+      width: 68px;
+      height: 40px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .coef-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 163, 154, 0.14);
+    }
+
+    .live-eq {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .live-eq strong {
+      color: var(--navy);
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--teal);
+      color: var(--teal-hover);
+      background: var(--teal-soft);
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--navy-soft);
+    }
+
+    .alert-error {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      font-size: 13px;
+      display: none;
+    }
+
+    .results-box {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .micro-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 8px;
+    }
+
+    .roots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .root-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .root-card.complex {
+      border-left-color: var(--navy);
+    }
+
+    .root-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .root-val {
+      font-family: var(--font-mono);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .root-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal-hover);
+      margin-top: 2px;
+    }
+
+    .root-card.complex .root-tag {
+      color: var(--text-muted);
+    }
+
+    .info-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .info-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .steps-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .steps-card p {
+      margin: 0 0 8px;
+    }
+
+    .steps-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .steps-card code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--navy);
+    }
+
+    .eval-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .eval-out {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--teal-hover);
+    }
+
+    /* ==================== GRAPHIQUES (CANVAS) ==================== */
+    .plot-card {
+      padding: 18px;
+    }
+
+    .plot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .coords-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .plot-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .canvas-wrap.tall {
+      height: 500px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* ==================== ONGLET 3 : GRAPHIQUE ==================== */
+    .graph-shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .graph-side {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fn-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--navy);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 163, 154, 0.14);
+    }
+
+    .analysis-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .analysis-result {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .analysis-result span:last-child {
+      color: var(--teal-hover);
+    }
+
+    /* Pied de page */
+    .footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 1060px) {
+      .calc-shell {
+        grid-template-columns: 1fr;
+      }
+      .history-card {
+        max-height: 260px;
+      }
+      .poly-grid,
+      .graph-shell {
+        grid-template-columns: 1fr;
+      }
+      .topbar-meta {
+        display: none;
+      }
+      .topbar-inner {
+        grid-template-columns: auto 1fr;
+      }
+      .nav-tabs {
+        justify-self: end;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .calc-panels {
+        grid-template-columns: 1fr;
+      }
+      .panel-divider {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 16px;
+      }
+      .info-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner {
+        height: auto;
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .nav-tabs {
+        width: 100%;
+        justify-self: stretch;
+      }
+      .nav-tab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 6px;
+        font-size: 13px;
+      }
+      .container {
+        padding: 16px 12px 32px;
+      }
+      .calc-main {
+        padding: 14px;
+      }
+      .sci-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .final-result {
+        font-size: 26px;
+      }
+      .canvas-wrap,
+      .canvas-wrap.tall {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête fixe avec logo Alphacalcul et navigation centrée -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Alphacalcul">
+        <svg viewBox="0 0 360 76" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Alphacalcul">
+          <!-- A géométrique bleu nuit -->
+          <path d="M12 66L36 10H49L73 66H59L52.5 50H32.5L26 66H12Z" fill="#0B1F3A" />
+          <path d="M36 41L42.5 24L49 41H36Z" fill="#FFFFFF" />
+          <!-- Grille 2x2 +, -, ×, ÷ -->
+          <rect x="33" y="45" width="9" height="9" rx="2" fill="#0B1F3A" />
+          <rect x="43" y="45" width="9" height="9" rx="2" fill="#0B1F3A" />
+          <rect x="33" y="55" width="9" height="9" rx="2" fill="#0B1F3A" />
+          <rect x="43" y="55" width="9" height="9" rx="2" fill="#0B1F3A" />
+          <path d="M37.5 47.2V51.8M35.2 49.5H39.8" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M45.2 49.5H49.8" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M35.6 57.6L39.4 61.4M39.4 57.6L35.6 61.4" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" />
+          <path d="M45.2 59.5H49.8" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" />
+          <circle cx="47.5" cy="57.4" r="0.8" fill="#FFFFFF" />
+          <circle cx="47.5" cy="61.6" r="0.8" fill="#FFFFFF" />
+          <!-- Courbe sarcelle traversant le A -->
+          <path d="M12 66C20 46 39 27 72 24C52 30 34 45 26 66H12Z" fill="#00A39A" />
+
+          <!-- Typographie Alphacalcul avec triangle sarcelle dans le premier A -->
+          <g transform="translate(86, 0)">
+            <path d="M2 56L19 18H28L45 56H35.5L31.8 47H15.2L11.5 56H2Z" fill="#0B1F3A" />
+            <polygon points="23.5,31 18.8,42 28.2,42" fill="#00A39A" />
+            <text x="48" y="56" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="43" font-weight="800" letter-spacing="-1.2" fill="#0B1F3A">lphacalcul</text>
+          </g>
+        </svg>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navigation principale">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="calc">Calculatrice</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="poly">Polynômes</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="graph">Graphique</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span>Raccourci</span>
+        <span class="kbd-pill">Entrée</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== ONGLET 1 : CALCULATRICE ==================== -->
+    <section id="tab-calc" class="tab-panel active" role="tabpanel">
+      <div class="calc-shell">
+        <div class="card calc-main">
+          <!-- Écran -->
+          <div class="display">
+            <div class="display-top">
+              <div class="badges">
+                <span id="badge-angle" class="badge">DEG</span>
+                <span id="badge-mem" class="badge teal hidden">M</span>
+                <span id="badge-2nd" class="badge teal hidden">2nd</span>
+              </div>
+              <button type="button" id="btn-copy" class="btn-copy" title="Copier le résultat">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copy-label">Copier</span>
+              </button>
+            </div>
+
+            <input
+              type="text"
+              id="calc-input"
+              class="expr-input"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Saisissez une expression..."
+              aria-label="Expression mathématique"
+            />
+
+            <div class="display-bottom">
+              <div id="calc-preview" class="preview-line"></div>
+              <div id="calc-result" class="final-result">0</div>
+            </div>
+          </div>
+
+          <!-- DEUX PANNEAUX CÔTE À CÔTE : SCIENTIFIQUE (GAUCHE) & NUMÉRIQUE (DROITE) -->
+          <div class="calc-panels">
+            <!-- Panneau gauche : Fonctions scientifiques -->
+            <div class="panel-box">
+              <div class="sci-controls">
+                <div class="segmented-mini" role="group" aria-label="Unité d'angle">
+                  <button type="button" id="btn-deg" class="active">DEG</button>
+                  <button type="button" id="btn-rad">RAD</button>
+                </div>
+
+                <div class="mem-row" role="group" aria-label="Mémoire">
+                  <button type="button" class="btn-mem btn-2nd" id="btn-2nd" title="Fonctions inverses">2nd</button>
+                  <button type="button" class="btn-mem" data-mem="MC" title="Effacer mémoire">MC</button>
+                  <button type="button" class="btn-mem" data-mem="MR" title="Rappeler mémoire">MR</button>
+                  <button type="button" class="btn-mem" data-mem="M+" title="Ajouter à la mémoire">M+</button>
+                  <button type="button" class="btn-mem" data-mem="M-" title="Soustraire de la mémoire">M−</button>
+                </div>
+              </div>
+
+              <div class="sci-grid">
+                <button type="button" class="key key-sci" data-fn="sin" data-alt="asin">sin</button>
+                <button type="button" class="key key-sci" data-fn="cos" data-alt="acos">cos</button>
+                <button type="button" class="key key-sci" data-fn="tan" data-alt="atan">tan</button>
+                <button type="button" class="key key-sci" data-insert="π">π</button>
+                <button type="button" class="key key-sci" data-insert="e">e</button>
+
+                <button type="button" class="key key-sci" data-fn="ln" data-alt="exp">ln</button>
+                <button type="button" class="key key-sci" data-fn="log" data-alt="10^">log</button>
+                <button type="button" class="key key-sci" data-insert="^2">x²</button>
+                <button type="button" class="key key-sci" data-insert="^3">x³</button>
+                <button type="button" class="key key-sci" data-insert="^">xʸ</button>
+
+                <button type="button" class="key key-sci" data-insert="sqrt(">√</button>
+                <button type="button" class="key key-sci" data-insert="cbrt(">∛</button>
+                <button type="button" class="key key-sci" data-insert="^(1/">ⁿ√</button>
+                <button type="button" class="key key-sci" data-insert="1/(">1/x</button>
+                <button type="button" class="key key-sci" data-insert="abs(">|x|</button>
+
+                <button type="button" class="key key-sci" data-insert="!">n!</button>
+                <button type="button" class="key key-sci" data-insert="(">(</button>
+                <button type="button" class="key key-sci" data-insert=")">)</button>
+                <button type="button" class="key key-sci" data-action="ans">ANS</button>
+                <button type="button" class="key key-sci" data-insert="%">%</button>
+              </div>
+            </div>
+
+            <!-- Panneau droit : Pavé numérique classique -->
+            <div class="panel-box panel-divider">
+              <div class="panel-label">
+                <span>Pavé numérique</span>
+                <span style="font-weight:500; text-transform:none; letter-spacing:0;">0–9</span>
+              </div>
+
+              <div class="num-grid">
+                <button type="button" class="key key-ac" data-action="clear">AC</button>
+                <button type="button" class="key key-op" data-insert="÷">÷</button>
+                <button type="button" class="key key-op" data-insert="×">×</button>
+                <button type="button" class="key key-op" data-action="backspace" aria-label="Effacer le dernier caractère">⌫</button>
+
+                <button type="button" class="key" data-insert="7">7</button>
+                <button type="button" class="key" data-insert="8">8</button>
+                <button type="button" class="key" data-insert="9">9</button>
+                <button type="button" class="key key-op" data-insert="−">−</button>
+
+                <button type="button" class="key" data-insert="4">4</button>
+                <button type="button" class="key" data-insert="5">5</button>
+                <button type="button" class="key" data-insert="6">6</button>
+                <button type="button" class="key key-op" data-insert="+">+</button>
+
+                <button type="button" class="key" data-insert="1">1</button>
+                <button type="button" class="key" data-insert="2">2</button>
+                <button type="button" class="key" data-insert="3">3</button>
+                <button type="button" class="key key-eq" data-action="eval">=</button>
+
+                <button type="button" class="key key-zero" data-insert="0">0</button>
+                <button type="button" class="key" data-insert=".">.</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historique latéral persistant -->
+        <aside class="card history-card">
+          <div class="history-header">
+            <h2 class="card-title">Historique</h2>
+            <button type="button" id="btn-clear-history" class="btn-text">Effacer</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="history-empty">Aucun calcul enregistré pour le moment.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : POLYNÔMES ==================== -->
+    <section id="tab-poly" class="tab-panel" role="tabpanel">
+      <div class="poly-grid">
+        <div>
+          <div class="card poly-box">
+            <div class="section-head">
+              <h1>Solveur de polynômes</h1>
+              <p>Saisissez les coefficients ou choisissez un exemple pour obtenir les racines exactes et le détail de résolution.</p>
+            </div>
+
+            <div class="deg-tabs" role="group" aria-label="Degré du polynôme">
+              <button type="button" class="deg-btn active" data-deg="2">Degré 2</button>
+              <button type="button" class="deg-btn" data-deg="3">Degré 3</button>
+              <button type="button" class="deg-btn" data-deg="4">Degré 4</button>
+            </div>
+
+            <div id="eq-builder" class="eq-builder"></div>
+            <div id="live-eq" class="live-eq"></div>
+
+            <div class="examples">
+              <span>Exemples :</span>
+              <button type="button" class="chip" data-example="2,-4,-6">2x² − 4x − 6</button>
+              <button type="button" class="chip" data-example="1,0,4">x² + 4</button>
+              <button type="button" class="chip" data-example="1,-6,11,-6">x³ − 6x² + 11x − 6</button>
+              <button type="button" class="chip" data-example="1,0,-5,0,4">x⁴ − 5x² + 4</button>
+            </div>
+
+            <button type="button" id="btn-solve-poly" class="btn-primary">Résoudre</button>
+            <div id="poly-error" class="alert-error" role="alert"></div>
+          </div>
+
+          <div class="card results-box">
+            <div>
+              <div class="micro-label">Racines (solutions de P(x) = 0)</div>
+              <div id="poly-roots" class="roots-grid"></div>
+            </div>
+
+            <div class="info-pair">
+              <div class="info-box">
+                <div class="micro-label" style="margin-bottom:4px;">Dérivée P'(x)</div>
+                <div id="poly-deriv" class="info-val">—</div>
+              </div>
+              <div class="info-box">
+                <div class="micro-label" style="margin-bottom:4px;">Primitive ∫P(x)dx</div>
+                <div id="poly-integ" class="info-val">—</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="micro-label">Détail de la résolution</div>
+              <div id="poly-steps" class="steps-card"></div>
+            </div>
+
+            <div>
+              <div class="micro-label">Évaluation P(x)</div>
+              <div class="eval-bar">
+                <span style="font-family:var(--font-mono); font-size:14px; font-weight:600; color:var(--navy);">x =</span>
+                <input type="number" step="any" id="poly-eval-x" class="coef-input" value="2" />
+                <button type="button" id="btn-poly-eval" class="btn-secondary">Calculer</button>
+                <span id="poly-eval-out" class="eval-out">P(2) = 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card plot-card">
+          <div class="plot-bar">
+            <div>
+              <h2 class="card-title">Courbe représentative</h2>
+              <span style="font-size:12px; color:var(--text-subtle);">Racines réelles marquées en sarcelle.</span>
+            </div>
+            <div class="plot-btns">
+              <span id="poly-coords" class="coords-pill">(0, 0)</span>
+              <button type="button" class="btn-secondary" id="poly-zoom-in">+</button>
+              <button type="button" class="btn-secondary" id="poly-zoom-out">−</button>
+              <button type="button" class="btn-secondary" id="poly-reset">Centrer</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="poly-canvas" aria-label="Courbe du polynôme"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : GRAPHIQUE ==================== -->
+    <section id="tab-graph" class="tab-panel" role="tabpanel">
+      <div class="graph-shell">
+        <aside class="card graph-side">
+          <div class="section-head" style="margin-bottom:0;">
+            <h1>Graphique</h1>
+            <p style="margin-bottom:0;">Tracez jusqu'à 3 fonctions et analysez f(x).</p>
+          </div>
+
+          <div class="fn-row">
+            <label for="fn-f" class="fn-label"><span class="dot" style="background: var(--navy);"></span> f(x) =</label>
+            <input type="text" id="fn-f" class="text-input" value="x^2 - 4" placeholder="ex: x^2 - 4" />
+          </div>
+
+          <div class="fn-row">
+            <label for="fn-g" class="fn-label"><span class="dot" style="background: var(--teal);"></span> g(x) =</label>
+            <input type="text" id="fn-g" class="text-input" value="sin(x) * 2" placeholder="ex: sin(x) * 2" />
+          </div>
+
+          <div class="fn-row">
+            <label for="fn-h" class="fn-label"><span class="dot" style="background: var(--amber);"></span> h(x) = <span style="font-weight:400; color:var(--text-subtle);">(optionnel)</span></label>
+            <input type="text" id="fn-h" class="text-input" value="" placeholder="ex: 0.5*x + 1" />
+          </div>
+
+          <button type="button" id="btn-plot" class="btn-primary">Tracer les courbes</button>
+          <div id="graph-error" class="alert-error" role="alert" style="margin-top:0;"></div>
+
+          <!-- Analyse numérique de f(x) -->
+          <div class="analysis-box">
+            <div class="micro-label" style="margin-bottom:0;">Analyse de f(x)</div>
+            <div class="mini-grid">
+              <div class="mini-field">
+                <label for="deriv-x0">Point x₀ (dérivée)</label>
+                <input type="number" step="any" id="deriv-x0" class="text-input" value="1" />
+              </div>
+              <div class="mini-field">
+                <label>&nbsp;</label>
+                <button type="button" id="btn-calc-deriv" class="btn-secondary" style="height:40px;">Calculer f'(x₀)</button>
+              </div>
+            </div>
+            <div class="analysis-result">
+              <span>f'(x₀)</span>
+              <span id="deriv-out">—</span>
+            </div>
+
+            <div class="mini-grid" style="margin-top:4px;">
+              <div class="mini-field">
+                <label for="int-a">Borne a</label>
+                <input type="number" step="any" id="int-a" class="text-input" value="-2" />
+              </div>
+              <div class="mini-field">
+                <label for="int-b">Borne b</label>
+                <input type="number" step="any" id="int-b" class="text-input" value="2" />
+              </div>
+            </div>
+            <button type="button" id="btn-calc-int" class="btn-secondary" style="width:100%; height:38px;">Intégrale ∫ₐᵇ f(x)dx (Simpson)</button>
+            <div class="analysis-result">
+              <span>∫ f(x)dx</span>
+              <span id="int-out">—</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="card plot-card">
+          <div class="plot-bar">
+            <span id="graph-coords" class="coords-pill">x = 0, y = 0</span>
+            <div class="plot-btns">
+              <button type="button" class="btn-secondary" id="graph-zoom-in">Zoom +</button>
+              <button type="button" class="btn-secondary" id="graph-zoom-out">Zoom −</button>
+              <button type="button" class="btn-secondary" id="graph-reset">Réinitialiser</button>
+            </div>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="graph-canvas" aria-label="Repère cartésien interactif"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    © Alphacalcul
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * UTILITAIRES : FORMATAGE, FACTORIELLE & NOMBRES COMPLEXES
+       * ===================================================================== */
+      function fmt(n, dec = 6) {
+        if (!Number.isFinite(n)) return 'Indéfini';
+        if (Math.abs(n) < 1e-11) return '0';
+        if (Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-7 && n !== 0)) {
+          return n.toExponential(6).replace(/\.?0+e/, 'e');
+        }
+        const p = Math.pow(10, dec);
+        const r = Math.round(n * p) / p;
+        if (Math.abs(r - Math.round(r)) < 1e-10) return String(Math.round(r));
+        return parseFloat(r.toFixed(dec)).toString();
+      }
+
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n)) throw new Error('Factorielle définie pour entiers ≥ 0');
+        if (n > 170) throw new Error('Nombre trop grand pour n!');
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      const C = {
+        of: (re, im = 0) => ({ re, im }),
+        add: (a, b) => ({ re: a.re + b.re, im: a.im + b.im }),
+        sub: (a, b) => ({ re: a.re - b.re, im: a.im - b.im }),
+        mul: (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }),
+        div: (a, b) => {
+          const d = b.re * b.re + b.im * b.im;
+          return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+        },
+        abs: (a) => Math.hypot(a.re, a.im),
+        format: (a, dec = 4) => {
+          const re = Math.abs(a.re) < 1e-8 ? 0 : a.re;
+          const im = Math.abs(a.im) < 1e-8 ? 0 : a.im;
+          if (im === 0) return fmt(re, dec);
+          const absIm = fmt(Math.abs(im), dec);
+          const imTxt = absIm === '1' ? 'i' : `${absIm}i`;
+          if (re === 0) return im < 0 ? `−${imTxt}` : imTxt;
+          return `${fmt(re, dec)} ${im < 0 ? '−' : '+'} ${imTxt}`;
+        }
+      };
+
+      /* =====================================================================
+       * PARSEUR MATHÉMATIQUE SÉCURISÉ (DESCENTE RÉCURSIVE, SANS EVAL)
+       * ===================================================================== */
+      function tokenize(expr) {
+        const s = String(expr)
+          .replace(/\s+/g, '')
+          .replace(/,/g, '.')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/π/g, 'pi')
+          .replace(/√/g, 'sqrt')
+          .replace(/∛/g, 'cbrt');
+
+        const tokens = [];
+        let i = 0;
+        while (i < s.length) {
+          const ch = s[i];
+          if (/[0-9.]/.test(ch)) {
+            let num = '';
+            while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+            if (num.split('.').length > 2) throw new Error('Nombre invalide');
+            tokens.push({ type: 'num', value: parseFloat(num) });
+          } else if (/[a-zA-Z]/.test(ch)) {
+            let id = '';
+            while (i < s.length && /[a-zA-Z]/.test(s[i])) id += s[i++];
+            tokens.push({ type: 'id', value: id.toLowerCase() });
+          } else if ('+-*/^()%!'.includes(ch)) {
+            tokens.push({ type: 'op', value: ch });
+            i++;
+          } else {
+            throw new Error(`Caractère invalide : "${ch}"`);
+          }
+        }
+
+        // Multiplication implicite : 2x, 2(, )(, )x, 2pi, 2sin(
+        const out = [];
+        for (let k = 0; k < tokens.length; k++) {
+          const cur = tokens[k];
+          out.push(cur);
+          const next = tokens[k + 1];
+          if (!next) continue;
+          const curEndsVal = cur.type === 'num' || cur.value === ')' || cur.value === '%' || cur.value === '!' ||
+            (cur.type === 'id' && (cur.value === 'x' || cur.value === 'pi' || cur.value === 'e' || cur.value === 'ans'));
+          const nextStartsVal = next.type === 'id' || next.value === '(';
+          if (curEndsVal && nextStartsVal) {
+            out.push({ type: 'op', value: '*' });
+          }
+        }
+        return out;
+      }
+
+      function evaluateExpression(expr, { x = 0, angleMode = 'DEG', ans = 0 } = {}) {
+        const tokens = tokenize(expr);
+        if (!tokens.length) throw new Error('Expression vide');
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const consume = () => tokens[pos++];
+
+        const toRad = angleMode === 'DEG' ? (Math.PI / 180) : 1;
+        const fromRad = angleMode === 'DEG' ? (180 / Math.PI) : 1;
+
+        const funcs = {
+          sin: (v) => Math.sin(v * toRad),
+          cos: (v) => Math.cos(v * toRad),
+          tan: (v) => Math.tan(v * toRad),
+          asin: (v) => {
+            if (v < -1 || v > 1) throw new Error('asin défini sur [-1 ; 1]');
+            return Math.asin(v) * fromRad;
+          },
+          acos: (v) => {
+            if (v < -1 || v > 1) throw new Error('acos défini sur [-1 ; 1]');
+            return Math.acos(v) * fromRad;
+          },
+          atan: (v) => Math.atan(v) * fromRad,
+          sqrt: (v) => {
+            if (v < 0) throw new Error('Racine carrée d’un négatif');
+            return Math.sqrt(v);
+          },
+          cbrt: (v) => Math.cbrt(v),
+          ln: (v) => {
+            if (v <= 0) throw new Error('ln défini pour x > 0');
+            return Math.log(v);
+          },
+          log: (v) => {
+            if (v <= 0) throw new Error('log défini pour x > 0');
+            return Math.log10(v);
+          },
+          exp: (v) => Math.exp(v),
+          abs: (v) => Math.abs(v),
+        };
+
+        function parseAddSub() {
+          let left = parseMulDiv();
+          while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseMulDiv();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseMulDiv() {
+          let left = parseUnary();
+          while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+            const op = consume().value;
+            const right = parseUnary();
+            if (op === '/') {
+              if (right === 0) throw new Error('Division par zéro');
+              left /= right;
+            } else {
+              left *= right;
+            }
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const val = parseUnary();
+            return op === '-' ? -val : val;
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          let base = parsePostfix();
+          if (peek() && peek().type === 'op' && peek().value === '^') {
+            consume();
+            const exp = parseUnary();
+            base = Math.pow(base, exp);
+          }
+          return base;
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === 'op' && (peek().value === '%' || peek().value === '!')) {
+            const op = consume().value;
+            val = op === '%' ? val / 100 : factorial(val);
+          }
+          return val;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error('Expression incomplète');
+          if (tok.type === 'num') {
+            consume();
+            return tok.value;
+          }
+          if (tok.type === 'id') {
+            consume();
+            if (tok.value === 'pi') return Math.PI;
+            if (tok.value === 'e') return Math.E;
+            if (tok.value === 'x') return x;
+            if (tok.value === 'ans') return ans;
+            if (funcs[tok.value]) {
+              if (!peek() || peek().value !== '(') throw new Error(`Parenthèse attendue après ${tok.value}`);
+              consume();
+              const arg = parseAddSub();
+              if (!peek() || peek().value !== ')') throw new Error('Parenthèse fermante manquante');
+              consume();
+              return funcs[tok.value](arg);
+            }
+            throw new Error(`Fonction inconnue : "${tok.value}"`);
+          }
+          if (tok.value === '(') {
+            consume();
+            const val = parseAddSub();
+            if (!peek() || peek().value !== ')') throw new Error('Parenthèse fermante manquante');
+            consume();
+            return val;
+          }
+          throw new Error('Syntaxe invalide');
+        }
+
+        const res = parseAddSub();
+        if (pos < tokens.length) throw new Error('Syntaxe invalide');
+        if (!Number.isFinite(res)) throw new Error('Résultat indéfini');
+        return res;
+      }
+
+      /* =====================================================================
+       * NAVIGATION PAR ONGLETS
+       * ===================================================================== */
+      const tabs = document.querySelectorAll('.nav-tab');
+      const panels = {
+        calc: document.getElementById('tab-calc'),
+        poly: document.getElementById('tab-poly'),
+        graph: document.getElementById('tab-graph'),
+      };
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabs.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          Object.entries(panels).forEach(([k, el]) => el.classList.toggle('active', k === target));
+          if (target === 'poly') { polyPlot.resize(); polyPlot.draw(); }
+          if (target === 'graph') { graphPlot.resize(); graphPlot.draw(); }
+        });
+      });
+
+      /* =====================================================================
+       * ONGLET 1 : CALCULATRICE SCIENTIFIQUE
+       * ===================================================================== */
+      const HIST_KEY = 'alphacalcul_history_v2';
+      let angleMode = 'DEG';
+      let isSecond = false;
+      let memoryValue = 0;
+      let lastAns = 0;
+      let history = [];
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+        if (Array.isArray(saved)) history = saved.slice(0, 30);
+      } catch { history = []; }
+
+      const calcInput = document.getElementById('calc-input');
+      const calcPreview = document.getElementById('calc-preview');
+      const calcResult = document.getElementById('calc-result');
+      const badgeAngle = document.getElementById('badge-angle');
+      const badgeMem = document.getElementById('badge-mem');
+      const badge2nd = document.getElementById('badge-2nd');
+      const historyList = document.getElementById('history-list');
+
+      function saveHistory() {
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch {}
+      }
+
+      function renderHistory() {
+        if (!history.length) {
+          historyList.innerHTML = '<div class="history-empty">Aucun calcul enregistré pour le moment.</div>';
+          return;
+        }
+        historyList.innerHTML = history.map((item, i) => `
+          <button type="button" class="history-item" data-idx="${i}" title="Réutiliser">
+            <div class="history-expr">${item.expr}</div>
+            <div class="history-res">= ${item.res}</div>
+          </button>
+        `).join('');
+        historyList.querySelectorAll('.history-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            const item = history[Number(el.dataset.idx)];
+            calcInput.value = item.expr;
+            calcResult.textContent = item.res;
+            updatePreview();
+            calcInput.focus();
+          });
+        });
+      }
+
+      function updateBadges() {
+        badgeAngle.textContent = angleMode;
+        badgeMem.classList.toggle('hidden', Math.abs(memoryValue) < 1e-12);
+        badge2nd.classList.toggle('hidden', !isSecond);
+      }
+
+      function updatePreview() {
+        const expr = calcInput.value.trim();
+        if (!expr) {
+          calcPreview.textContent = '';
+          calcPreview.classList.remove('error');
+          return;
+        }
+        try {
+          const val = evaluateExpression(expr, { angleMode, ans: lastAns });
+          calcPreview.textContent = `= ${fmt(val, 10)}`;
+          calcPreview.classList.remove('error');
+        } catch {
+          calcPreview.textContent = '';
+          calcPreview.classList.remove('error');
+        }
+      }
+
+      function executeCalc() {
+        const expr = calcInput.value.trim();
+        if (!expr) return;
+        try {
+          const val = evaluateExpression(expr, { angleMode, ans: lastAns });
+          const res = fmt(val, 10);
+          lastAns = val;
+          calcResult.textContent = res;
+          calcPreview.textContent = '';
+          calcPreview.classList.remove('error');
+          history.unshift({ expr, res });
+          if (history.length > 30) history.pop();
+          saveHistory();
+          renderHistory();
+        } catch (err) {
+          calcPreview.textContent = err.message;
+          calcPreview.classList.add('error');
+        }
+      }
+
+      function insertAtCursor(text) {
+        const s = calcInput.selectionStart ?? calcInput.value.length;
+        const e = calcInput.selectionEnd ?? calcInput.value.length;
+        calcInput.value = calcInput.value.slice(0, s) + text + calcInput.value.slice(e);
+        const pos = s + text.length;
+        calcInput.setSelectionRange(pos, pos);
+        updatePreview();
+        calcInput.focus();
+      }
+
+      // Boutons DEG / RAD
+      document.getElementById('btn-deg').addEventListener('click', (ev) => {
+        angleMode = 'DEG';
+        ev.currentTarget.classList.add('active');
+        document.getElementById('btn-rad').classList.remove('active');
+        updateBadges();
+        updatePreview();
+      });
+
+      document.getElementById('btn-rad').addEventListener('click', (ev) => {
+        angleMode = 'RAD';
+        ev.currentTarget.classList.add('active');
+        document.getElementById('btn-deg').classList.remove('active');
+        updateBadges();
+        updatePreview();
+      });
+
+      // Toggle 2nd (fonctions inverses)
+      document.getElementById('btn-2nd').addEventListener('click', (ev) => {
+        isSecond = !isSecond;
+        ev.currentTarget.classList.toggle('active', isSecond);
+        document.querySelectorAll('[data-fn]').forEach((btn) => {
+          btn.textContent = isSecond ? btn.dataset.alt.replace('^', 'ˣ') : btn.dataset.fn;
+        });
+        updateBadges();
+      });
+
+      // Mémoire MC / MR / M+ / M-
+      document.querySelectorAll('[data-mem]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const op = btn.dataset.mem;
+          if (op === 'MC') memoryValue = 0;
+          else if (op === 'MR') insertAtCursor(fmt(memoryValue, 10));
+          else {
+            const current = parseFloat(calcResult.textContent);
+            const val = Number.isFinite(current) ? current : 0;
+            memoryValue = op === 'M+' ? memoryValue + val : memoryValue - val;
+          }
+          updateBadges();
+        });
+      });
+
+      // Fonctions scientifiques avec mode 2nd
+      document.querySelectorAll('[data-fn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = isSecond ? btn.dataset.alt : btn.dataset.fn;
+          insertAtCursor(name === '10^' ? '10^' : `${name}(`);
+        });
+      });
+
+      // Touches d'insertion simple
+      document.querySelectorAll('[data-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => insertAtCursor(btn.dataset.insert));
+      });
+
+      // Actions AC, Backspace, ANS, =
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const a = btn.dataset.action;
+          if (a === 'clear') {
+            calcInput.value = '';
+            calcPreview.textContent = '';
+            calcResult.textContent = '0';
+            calcInput.focus();
+          } else if (a === 'backspace') {
+            const s = calcInput.selectionStart ?? calcInput.value.length;
+            const e = calcInput.selectionEnd ?? calcInput.value.length;
+            if (s !== e) {
+              calcInput.value = calcInput.value.slice(0, s) + calcInput.value.slice(e);
+              calcInput.setSelectionRange(s, s);
+            } else if (s > 0) {
+              calcInput.value = calcInput.value.slice(0, s - 1) + calcInput.value.slice(s);
+              calcInput.setSelectionRange(s - 1, s - 1);
+            }
+            updatePreview();
+            calcInput.focus();
+          } else if (a === 'ans') {
+            insertAtCursor('ANS');
+          } else if (a === 'eval') {
+            executeCalc();
+          }
+        });
+      });
+
+      // Bouton Copier
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = calcResult.textContent;
+        const label = document.getElementById('copy-label');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        label.textContent = 'Copié';
+        setTimeout(() => { label.textContent = 'Copier'; }, 1400);
+      });
+
+      calcInput.addEventListener('input', updatePreview);
+      calcInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); executeCalc(); }
+        else if (e.key === 'Escape') { calcInput.value = ''; calcPreview.textContent = ''; }
+      });
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        history = [];
+        saveHistory();
+        renderHistory();
+      });
+
+      renderHistory();
+      updateBadges();
+
+      /* =====================================================================
+       * MOTEUR DE GRAPHIQUE CARTÉSIEN (CANVAS HAUTE PRÉCISION)
+       * ===================================================================== */
+      class GraphPlotter {
+        constructor(canvasId, coordId) {
+          this.canvas = document.getElementById(canvasId);
+          this.ctx = this.canvas.getContext('2d');
+          this.coordEl = document.getElementById(coordId);
+          this.cx = 0;
+          this.cy = 0;
+          this.scale = 48;
+          this.curves = [];
+          this.points = [];
+          this.shade = null;
+          this.dragging = false;
+          this.last = { x: 0, y: 0 };
+          this.width = 0;
+          this.height = 0;
+          this.bindEvents();
+          this.resize();
+        }
+
+        resize() {
+          const rect = this.canvas.parentElement.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const dpr = window.devicePixelRatio || 1;
+          this.width = rect.width;
+          this.height = rect.height;
+          this.canvas.width = rect.width * dpr;
+          this.canvas.height = rect.height * dpr;
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        toScreen(wx, wy) {
+          return {
+            x: this.width / 2 + (wx - this.cx) * this.scale,
+            y: this.height / 2 - (wy - this.cy) * this.scale,
+          };
+        }
+
+        toWorld(sx, sy) {
+          return {
+            x: this.cx + (sx - this.width / 2) / this.scale,
+            y: this.cy - (sy - this.height / 2) / this.scale,
+          };
+        }
+
+        zoom(factor) {
+          this.scale = Math.max(8, Math.min(350, this.scale * factor));
+          this.draw();
+        }
+
+        reset() {
+          this.cx = 0;
+          this.cy = 0;
+          this.scale = 48;
+          this.draw();
+        }
+
+        bindEvents() {
+          window.addEventListener('resize', () => { this.resize(); this.draw(); });
+
+          const down = (x, y) => { this.dragging = true; this.last = { x, y }; };
+          const move = (x, y) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const w = this.toWorld(x - rect.left, y - rect.top);
+            if (this.coordEl) this.coordEl.textContent = `x = ${fmt(w.x, 2)}, y = ${fmt(w.y, 2)}`;
+            if (!this.dragging) return;
+            this.cx -= (x - this.last.x) / this.scale;
+            this.cy += (y - this.last.y) / this.scale;
+            this.last = { x, y };
+            this.draw();
+          };
+          const up = () => { this.dragging = false; };
+
+          this.canvas.addEventListener('mousedown', (e) => down(e.clientX, e.clientY));
+          window.addEventListener('mousemove', (e) => {
+            if (this.dragging || e.target === this.canvas) move(e.clientX, e.clientY);
+          });
+          window.addEventListener('mouseup', up);
+
+          this.canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+          }, { passive: false });
+
+          this.canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          this.canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) {
+              e.preventDefault();
+              move(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: false });
+          this.canvas.addEventListener('touchend', up);
+        }
+
+        draw() {
+          if (!this.width || !this.height) return;
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.width, this.height);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, this.width, this.height);
+
+          const rawStep = 65 / this.scale;
+          const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+          const norm = rawStep / pow;
+          const step = norm < 2 ? pow : norm < 5 ? 2 * pow : 5 * pow;
+
+          const tl = this.toWorld(0, 0);
+          const br = this.toWorld(this.width, this.height);
+
+          // Grille
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) {
+            const sx = Math.round(this.toScreen(x, 0).x) + 0.5;
+            ctx.moveTo(sx, 0);
+            ctx.lineTo(sx, this.height);
+          }
+          for (let y = Math.floor(br.y / step) * step; y <= tl.y; y += step) {
+            const sy = Math.round(this.toScreen(0, y).y) + 0.5;
+            ctx.moveTo(0, sy);
+            ctx.lineTo(this.width, sy);
+          }
+          ctx.stroke();
+
+          // Aire sous la courbe (intégrale définie)
+          if (this.shade && this.shade.fn) {
+            const { fn, a, b } = this.shade;
+            const lo = Math.min(a, b);
+            const hi = Math.max(a, b);
+            const steps = 160;
+            const baseY = this.toScreen(0, 0).y;
+            ctx.fillStyle = 'rgba(0, 163, 154, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(this.toScreen(lo, 0).x, baseY);
+            for (let i = 0; i <= steps; i++) {
+              const x = lo + (hi - lo) * (i / steps);
+              let y = NaN;
+              try { y = fn(x); } catch {}
+              if (Number.isFinite(y)) {
+                const p = this.toScreen(x, y);
+                ctx.lineTo(p.x, p.y);
+              }
+            }
+            ctx.lineTo(this.toScreen(hi, 0).x, baseY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Axes
+          const origin = this.toScreen(0, 0);
+          ctx.strokeStyle = '#0B1F3A';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, origin.y);
+          ctx.lineTo(this.width, origin.y);
+          ctx.moveTo(origin.x, 0);
+          ctx.lineTo(origin.x, this.height);
+          ctx.stroke();
+
+          // Graduations
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) {
+            if (Math.abs(x) < 1e-9) continue;
+            const sx = this.toScreen(x, 0).x;
+            const ly = Math.min(Math.max(origin.y + 15, 14), this.height - 6);
+            ctx.fillText(fmt(x, 3), sx, ly);
+          }
+          ctx.textAlign = 'right';
+          for (let y = Math.floor(br.y / step) * step; y <= tl.y; y += step) {
+            if (Math.abs(y) < 1e-9) continue;
+            const sy = this.toScreen(0, y).y;
+            const lx = Math.min(Math.max(origin.x - 6, 32), this.width - 6);
+            ctx.fillText(fmt(y, 3), lx, sy + 4);
+          }
+
+          // Courbes
+          this.curves.forEach((curve) => {
+            ctx.strokeStyle = curve.color;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            let started = false;
+            const samples = Math.min(900, Math.floor(this.width * 1.5));
+            for (let i = 0; i <= samples; i++) {
+              const sx = (i / samples) * this.width;
+              const wx = this.toWorld(sx, 0).x;
+              let wy;
+              try { wy = curve.fn(wx); } catch { wy = NaN; }
+              if (!Number.isFinite(wy) || Math.abs(wy) > 1e6) { started = false; continue; }
+              const sy = this.toScreen(wx, wy).y;
+              if (sy < -this.height * 2 || sy > this.height * 3) { started = false; continue; }
+              if (!started) { ctx.moveTo(sx, sy); started = true; }
+              else { ctx.lineTo(sx, sy); }
+            }
+            ctx.stroke();
+          });
+
+          // Points remarquables
+          this.points.forEach((pt) => {
+            const p = this.toScreen(pt.x, pt.y);
+            ctx.fillStyle = pt.color || '#00A39A';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            if (pt.label) {
+              ctx.fillStyle = '#0B1F3A';
+              ctx.font = 'bold 11px JetBrains Mono, monospace';
+              ctx.textAlign = 'left';
+              ctx.fillText(pt.label, p.x + 8, p.y - 8);
+            }
+          });
+        }
+      }
+
+      /* =====================================================================
+       * ONGLET 2 : SOLVEUR DE POLYNÔMES
+       * ===================================================================== */
+      let currentPoly = [2, -4, -6];
+      const polyPlot = new GraphPlotter('poly-canvas', 'poly-coords');
+
+      function sup(n) {
+        const m = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+        return String(n).split('').map((c) => m[c] || c).join('');
+      }
+
+      function formatPoly(coeffs) {
+        const n = coeffs.length - 1;
+        const parts = [];
+        coeffs.forEach((c, i) => {
+          const deg = n - i;
+          if (Math.abs(c) < 1e-10) return;
+          const sign = c < 0 ? '−' : '+';
+          const abs = Math.abs(c);
+          const term = deg === 0 ? fmt(abs, 4) : `${Math.abs(abs - 1) < 1e-9 ? '' : fmt(abs, 4)}x${deg > 1 ? sup(deg) : ''}`;
+          parts.push({ sign, term });
+        });
+        if (!parts.length) return '0';
+        return parts.map((p, i) => i === 0 ? (p.sign === '−' ? `−${p.term}` : p.term) : ` ${p.sign} ${p.term}`).join('');
+      }
+
+      function evalPoly(coeffs, x) {
+        return coeffs.reduce((acc, c) => acc * x + c, 0);
+      }
+
+      function evalPolyC(coeffs, z) {
+        return coeffs.reduce((acc, c) => C.add(C.mul(acc, z), C.of(c, 0)), C.of(0, 0));
+      }
+
+      function derivPoly(coeffs) {
+        const n = coeffs.length - 1;
+        return n <= 0 ? [0] : coeffs.slice(0, -1).map((c, i) => c * (n - i));
+      }
+
+      function integPoly(coeffs) {
+        const n = coeffs.length - 1;
+        return [...coeffs.map((c, i) => c / (n - i + 1)), 0];
+      }
+
+      function solveDurandKerner(coeffs) {
+        const n = coeffs.length - 1;
+        const norm = coeffs.map((c) => c / coeffs[0]);
+        const roots = [];
+        const base = C.of(0.4, 0.9);
+        let cur = C.of(1, 0);
+        for (let k = 0; k < n; k++) { roots.push(cur); cur = C.mul(cur, base); }
+        for (let it = 0; it < 500; it++) {
+          let maxD = 0;
+          for (let i = 0; i < n; i++) {
+            const p = evalPolyC(norm, roots[i]);
+            let d = C.of(1, 0);
+            for (let j = 0; j < n; j++) if (i !== j) d = C.mul(d, C.sub(roots[i], roots[j]));
+            if (C.abs(d) < 1e-14) continue;
+            const delta = C.div(p, d);
+            roots[i] = C.sub(roots[i], delta);
+            maxD = Math.max(maxD, C.abs(delta));
+          }
+          if (maxD < 1e-11) break;
+        }
+        return roots.map((r) => C.of(Math.abs(r.re) < 1e-8 ? 0 : r.re, Math.abs(r.im) < 1e-8 ? 0 : r.im));
+      }
+
+      function updateLiveEquation() {
+        const vals = Array.from(document.querySelectorAll('#eq-builder .coef-input')).map((e) => parseFloat(e.value) || 0);
+        document.getElementById('live-eq').innerHTML = `Équation : <strong>${formatPoly(vals)} = 0</strong>`;
+      }
+
+      function renderEqBuilder(deg, values = null) {
+        const builder = document.getElementById('eq-builder');
+        const def = values || (deg === 2 ? [2, -4, -6] : deg === 3 ? [1, -6, 11, -6] : [1, 0, -5, 0, 4]);
+        const html = [];
+        for (let i = 0; i <= deg; i++) {
+          const p = deg - i;
+          if (i > 0) html.push('<span>+</span>');
+          html.push(`<input type="number" step="any" class="coef-input" value="${def[i] ?? 0}" aria-label="Coefficient x puissance ${p}" />`);
+          if (p > 1) html.push(`<span>x<sup>${p}</sup></span>`);
+          else if (p === 1) html.push('<span>x</span>');
+        }
+        html.push('<span>= 0</span>');
+        builder.innerHTML = html.join('');
+        builder.querySelectorAll('.coef-input').forEach((inp) => inp.addEventListener('input', updateLiveEquation));
+        updateLiveEquation();
+      }
+
+      function solvePoly() {
+        const errBox = document.getElementById('poly-error');
+        errBox.style.display = 'none';
+        const coeffs = Array.from(document.querySelectorAll('#eq-builder .coef-input')).map((e) => parseFloat(e.value));
+        if (coeffs.some((v) => !Number.isFinite(v))) {
+          errBox.textContent = 'Veuillez saisir uniquement des nombres valides.';
+          errBox.style.display = 'block';
+          return;
+        }
+        while (coeffs.length > 1 && Math.abs(coeffs[0]) < 1e-12) coeffs.shift();
+        if (coeffs.length < 2) {
+          errBox.textContent = 'Le coefficient dominant ne peut pas être nul.';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        currentPoly = coeffs;
+        const deg = coeffs.length - 1;
+        document.getElementById('poly-deriv').textContent = `P'(x) = ${formatPoly(derivPoly(coeffs))}`;
+        document.getElementById('poly-integ').textContent = `F(x) = ${formatPoly(integPoly(coeffs))} + C`;
+
+        let roots = [];
+        const steps = [];
+        if (deg === 1) {
+          const [a, b] = coeffs;
+          const x0 = -b / a;
+          roots = [C.of(x0, 0)];
+          steps.push(`<p>Équation linéaire <code>${formatPoly(coeffs)} = 0</code> → racine unique <code>x = ${fmt(x0, 5)}</code>.</p>`);
+        } else if (deg === 2) {
+          const [a, b, c] = coeffs;
+          const delta = b * b - 4 * a * c;
+          const alpha = -b / (2 * a);
+          const beta = evalPoly(coeffs, alpha);
+          steps.push(`<p><strong>1. Discriminant :</strong> <code>Δ = b² − 4ac = ${fmt(delta, 5)}</code>.</p>`);
+          if (delta > 1e-10) {
+            const sd = Math.sqrt(delta);
+            roots = [C.of((-b - sd) / (2 * a), 0), C.of((-b + sd) / (2 * a), 0)];
+            steps.push(`<p><strong>2. Δ &gt; 0 :</strong> deux racines réelles distinctes calculées par <code>(−b ± √Δ) / (2a)</code>.</p>`);
+          } else if (Math.abs(delta) <= 1e-10) {
+            roots = [C.of(alpha, 0)];
+            steps.push(`<p><strong>2. Δ = 0 :</strong> une racine réelle double <code>x₀ = −b / (2a) = ${fmt(alpha, 5)}</code>.</p>`);
+          } else {
+            const im = Math.sqrt(-delta) / (2 * Math.abs(a));
+            roots = [C.of(alpha, im), C.of(alpha, -im)];
+            steps.push(`<p><strong>2. Δ &lt; 0 :</strong> deux racines complexes conjuguées.</p>`);
+          }
+          steps.push(`<p><strong>3. Forme canonique :</strong> <code>${fmt(a)}(x − ${fmt(alpha, 3)})² ${beta < 0 ? '−' : '+'} ${fmt(Math.abs(beta), 3)}</code>.</p>`);
+        } else {
+          roots = solveDurandKerner(coeffs);
+          steps.push(`<p>Résolution numérique de degré ${deg} par la méthode itérative de <strong>Durand-Kerner</strong> dans ℂ (précision <code>10⁻¹¹</code>).</p>`);
+        }
+
+        roots.sort((u, v) => {
+          const ur = Math.abs(u.im) < 1e-8 ? 0 : 1;
+          const vr = Math.abs(v.im) < 1e-8 ? 0 : 1;
+          return ur !== vr ? ur - vr : u.re - v.re;
+        });
+
+        document.getElementById('poly-roots').innerHTML = roots.map((r, i) => {
+          const real = Math.abs(r.im) < 1e-8;
+          return `
+            <div class="root-card ${real ? '' : 'complex'}">
+              <div class="root-name">x<sub>${i + 1}</sub></div>
+              <div class="root-val">${C.format(r, 4)}</div>
+              <div class="root-tag">${real ? 'Racine réelle' : 'Racine complexe'}</div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('poly-steps').innerHTML = steps.join('');
+
+        const ex = parseFloat(document.getElementById('poly-eval-x').value);
+        if (Number.isFinite(ex)) {
+          document.getElementById('poly-eval-out').textContent = `P(${fmt(ex, 3)}) = ${fmt(evalPoly(coeffs, ex), 5)}`;
+        }
+
+        polyPlot.curves = [{ fn: (x) => evalPoly(coeffs, x), color: '#0B1F3A' }];
+        polyPlot.points = roots.filter((r) => Math.abs(r.im) < 1e-7).map((r) => ({ x: r.re, y: 0, color: '#00A39A', label: fmt(r.re, 2) }));
+        polyPlot.resize();
+        polyPlot.draw();
+      }
+
+      document.querySelectorAll('.deg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.deg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderEqBuilder(parseInt(btn.dataset.deg, 10));
+          solvePoly();
+        });
+      });
+
+      document.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const vals = chip.dataset.example.split(',').map(Number);
+          const deg = vals.length - 1;
+          document.querySelectorAll('.deg-btn').forEach((b) => b.classList.toggle('active', parseInt(b.dataset.deg, 10) === deg));
+          renderEqBuilder(deg, vals);
+          solvePoly();
+        });
+      });
+
+      document.getElementById('btn-solve-poly').addEventListener('click', solvePoly);
+      document.getElementById('btn-poly-eval').addEventListener('click', () => {
+        const x = parseFloat(document.getElementById('poly-eval-x').value);
+        if (Number.isFinite(x)) {
+          document.getElementById('poly-eval-out').textContent = `P(${fmt(x, 3)}) = ${fmt(evalPoly(currentPoly, x), 5)}`;
+        }
+      });
+      document.getElementById('poly-zoom-in').addEventListener('click', () => polyPlot.zoom(1.25));
+      document.getElementById('poly-zoom-out').addEventListener('click', () => polyPlot.zoom(0.8));
+      document.getElementById('poly-reset').addEventListener('click', () => polyPlot.reset());
+
+      /* =====================================================================
+       * ONGLET 3 : GRAPHIQUE (3 FONCTIONS + DÉRIVÉE + SIMPSON)
+       * ===================================================================== */
+      const graphPlot = new GraphPlotter('graph-canvas', 'graph-coords');
+      let currentF = null;
+
+      function plotAll() {
+        const errBox = document.getElementById('graph-error');
+        errBox.style.display = 'none';
+        const defs = [
+          { id: 'fn-f', name: 'f(x)', color: '#0B1F3A' },
+          { id: 'fn-g', name: 'g(x)', color: '#00A39A' },
+          { id: 'fn-h', name: 'h(x)', color: '#D97706' },
+        ];
+        const curves = [];
+        currentF = null;
+
+        for (const d of defs) {
+          const expr = document.getElementById(d.id).value.trim();
+          if (!expr) continue;
+          try {
+            evaluateExpression(expr, { x: 1, angleMode: 'RAD' });
+            const fn = (x) => evaluateExpression(expr, { x, angleMode: 'RAD' });
+            curves.push({ fn, color: d.color });
+            if (d.id === 'fn-f') currentF = fn;
+          } catch (err) {
+            errBox.textContent = `Erreur dans ${d.name} : ${err.message}`;
+            errBox.style.display = 'block';
+            return;
+          }
+        }
+
+        graphPlot.curves = curves;
+        graphPlot.shade = null;
+        graphPlot.resize();
+        graphPlot.draw();
+      }
+
+      document.getElementById('btn-plot').addEventListener('click', plotAll);
+      ['fn-f', 'fn-g', 'fn-h'].forEach((id) => {
+        document.getElementById(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') plotAll(); });
+      });
+
+      document.getElementById('btn-calc-deriv').addEventListener('click', () => {
+        if (!currentF) return;
+        const x0 = parseFloat(document.getElementById('deriv-x0').value);
+        if (!Number.isFinite(x0)) return;
+        const h = 1e-5;
+        try {
+          const d = (currentF(x0 + h) - currentF(x0 - h)) / (2 * h);
+          document.getElementById('deriv-out').textContent = fmt(d, 5);
+        } catch {
+          document.getElementById('deriv-out').textContent = 'Indéfini';
+        }
+      });
+
+      document.getElementById('btn-calc-int').addEventListener('click', () => {
+        if (!currentF) return;
+        const a = parseFloat(document.getElementById('int-a').value);
+        const b = parseFloat(document.getElementById('int-b').value);
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return;
+        const n = 200;
+        const h = (b - a) / n;
+        try {
+          let sum = currentF(a) + currentF(b);
+          for (let i = 1; i < n; i++) {
+            sum += (i % 2 === 0 ? 2 : 4) * currentF(a + i * h);
+          }
+          const area = (h / 3) * sum;
+          document.getElementById('int-out').textContent = fmt(area, 5);
+          graphPlot.shade = { fn: currentF, a, b };
+          graphPlot.draw();
+        } catch {
+          document.getElementById('int-out').textContent = 'Indéfini';
+        }
+      });
+
+      document.getElementById('graph-zoom-in').addEventListener('click', () => graphPlot.zoom(1.25));
+      document.getElementById('graph-zoom-out').addEventListener('click', () => graphPlot.zoom(0.8));
+      document.getElementById('graph-reset').addEventListener('click', () => graphPlot.reset());
+
+      /* Initialisation */
+      renderEqBuilder(2);
+      solvePoly();
+      plotAll();
+    })();
+  </script>
+</body>
+</html>
